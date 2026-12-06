@@ -1,0 +1,44 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "urban",
+    "annual_family_income": 180000,
+    "category": "obc",
+    "is_bpl": true,
+    "owns_pucca_house": false,
+    "has_lpg_connection": false,
+    "is_income_tax_payer": false,
+    "govt_employee_in_family": false,
+    "owns_four_wheeler": false
+  },
+  "members": [
+    {
+      "name": "Ravi",
+      "relation": "self",
+      "age": 38,
+      "gender": "male",
+      "occupation": "self_employed",
+      "has_bank_account": true,
+      "wants_business_loan": true,
+      "business_stage": "existing",
+      "availed_govt_business_loan_5y": false
+    },
+    {
+      "name": "Lakshmi",
+      "relation": "wife",
+      "age": 34,
+      "gender": "female",
+      "occupation": "homemaker",
+      "has_bank_account": true,
+      "is_pregnant_or_lactating": true,
+      "govt_employee_self": false,
+      "is_family_head": true
+    },
+    {
+      "name": "Divya",
+      "relation": "daughter",
+      "age": 7,
+      "gender": "female"
+    }
+  ]
+}

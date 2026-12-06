@@ -1,0 +1,25 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "urban",
+    "annual_family_income": 240000,
+    "category": "sc",
+    "is_income_tax_payer": false,
+    "govt_employee_in_family": false,
+    "owns_four_wheeler": false
+  },
+  "members": [
+    {
+      "name": "Anitha",
+      "relation": "self",
+      "age": 29,
+      "gender": "female",
+      "occupation": "self_employed",
+      "wants_business_loan": true,
+      "business_stage": "new",
+      "has_bank_account": true,
+      "availed_govt_business_loan_5y": false,
+      "artisan_trade": true
+    }
+  ]
+}

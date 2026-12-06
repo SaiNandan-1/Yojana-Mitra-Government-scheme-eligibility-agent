@@ -1,0 +1,556 @@
+[
+ {
+  "name": "TN farming family of five",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "rural",
+   "annual_family_income": 110000,
+   "category": "mbc",
+   "is_bpl": true,
+   "owns_pucca_house": false,
+   "has_lpg_connection": true,
+   "owns_agricultural_land": true,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "is_professional": false,
+   "owns_four_wheeler": false
+  },
+  "members": [
+   {
+    "name": "Murugan",
+    "relation": "father",
+    "age": 58,
+    "gender": "male",
+    "occupation": "farmer",
+    "has_bank_account": true
+   },
+   {
+    "name": "Selvi",
+    "relation": "mother",
+    "age": 52,
+    "gender": "female",
+    "occupation": "homemaker",
+    "is_family_head": true,
+    "has_bank_account": false
+   },
+   {
+    "name": "Kavya",
+    "relation": "daughter",
+    "age": 19,
+    "gender": "female",
+    "occupation": "student",
+    "education_level": "undergraduate",
+    "studied_govt_school_6_to_12": true,
+    "has_bank_account": true,
+    "class12_top_80_percentile": true
+   },
+   {
+    "name": "Paati",
+    "relation": "grandmother",
+    "age": 74,
+    "gender": "female",
+    "has_bank_account": true
+   },
+   {
+    "name": "Arun",
+    "relation": "son",
+    "age": 17,
+    "gender": "male",
+    "occupation": "student",
+    "education_level": "class_11_12",
+    "studied_govt_school_6_to_12": true
+   }
+  ],
+  "expect_benefits": {
+   "pm_kisan": [
+    "murugan"
+   ],
+   "tn_pudhumai_penn": [
+    "kavya"
+   ],
+   "csss": [
+    "kavya"
+   ],
+   "tn_cmchis": [
+    "selvi"
+   ],
+   "pmjay": [
+    "selvi"
+   ],
+   "pmjay_vay_vandana": [
+    "paati"
+   ],
+   "tn_elderly_health": [
+    "paati"
+   ],
+   "ignoaps": [
+    "paati"
+   ],
+   "pmay_gramin": [
+    "selvi"
+   ]
+  },
+  "expect_not": [
+   "tn_tamizh_pudhalvan",
+   "pmuy"
+  ],
+  "expect_closed": [
+   "tn_magalir_urimai"
+  ],
+  "expect_unlocks": {
+   "selvi": [
+    "pmsby"
+   ],
+   "arun": [
+    "tn_tamizh_pudhalvan"
+   ],
+   "murugan": [
+    "ignoaps"
+   ]
+  },
+  "expect_annual_cash_total": 32400
+ },
+ {
+  "name": "SC student who qualifies for two scholarships",
+  "household": {
+   "state": "Tamil Nadu",
+   "annual_family_income": 200000,
+   "category": "sc"
+  },
+  "members": [
+   {
+    "name": "Priya",
+    "relation": "self",
+    "age": 20,
+    "gender": "female",
+    "occupation": "student",
+    "education_level": "undergraduate",
+    "class12_top_80_percentile": true,
+    "studied_govt_school_6_to_12": false,
+    "has_bank_account": true
+   }
+  ],
+  "expect_benefits": {
+   "pms_sc": [
+    "priya"
+   ],
+   "csss": [
+    "priya"
+   ]
+  },
+  "expect_conflicts": 1,
+  "expect_annual_cash_total": 12000
+ },
+ {
+  "name": "Urban couple with a baby girl",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "urban",
+   "annual_family_income": 400000,
+   "owns_pucca_house": false,
+   "is_income_tax_payer": false
+  },
+  "members": [
+   {
+    "name": "Karthik",
+    "relation": "self",
+    "age": 31,
+    "gender": "male",
+    "has_bank_account": true
+   },
+   {
+    "name": "Divya",
+    "relation": "wife",
+    "age": 28,
+    "gender": "female",
+    "has_bank_account": true,
+    "is_pregnant_or_lactating": true,
+    "govt_employee_self": false
+   },
+   {
+    "name": "Baby",
+    "relation": "daughter",
+    "age": 1,
+    "gender": "female"
+   }
+  ],
+  "expect_benefits": {
+   "ssy": [
+    "baby"
+   ],
+   "pmmvy": [
+    "divya"
+   ],
+   "pmay_urban": [
+    "karthik"
+   ],
+   "apy": [
+    "karthik",
+    "divya"
+   ]
+  },
+  "expect_not": [
+   "tn_cmchis",
+   "pmay_gramin"
+  ]
+ },
+ {
+  "name": "chennai auto driver",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "urban",
+   "annual_family_income": 180000,
+   "category": "obc",
+   "is_bpl": true,
+   "owns_pucca_house": false,
+   "has_lpg_connection": false,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "owns_four_wheeler": false
+  },
+  "members": [
+   {
+    "name": "Ravi",
+    "relation": "self",
+    "age": 38,
+    "gender": "male",
+    "occupation": "self_employed",
+    "has_bank_account": true,
+    "wants_business_loan": true,
+    "business_stage": "existing",
+    "availed_govt_business_loan_5y": false
+   },
+   {
+    "name": "Lakshmi",
+    "relation": "wife",
+    "age": 34,
+    "gender": "female",
+    "occupation": "homemaker",
+    "has_bank_account": true,
+    "is_pregnant_or_lactating": true,
+    "govt_employee_self": false,
+    "is_family_head": true
+   },
+   {
+    "name": "Divya",
+    "relation": "daughter",
+    "age": 7,
+    "gender": "female"
+   }
+  ],
+  "expect_benefits": {
+   "ssy": [
+    "divya"
+   ],
+   "pmmvy": [
+    "lakshmi"
+   ],
+   "pmuy": [
+    "lakshmi"
+   ],
+   "pmay_urban": [
+    "lakshmi"
+   ],
+   "pmmy": [
+    "ravi"
+   ],
+   "apy": [
+    "lakshmi",
+    "ravi"
+   ]
+  },
+  "expect_not": [
+   "stand_up_india",
+   "pmay_gramin"
+  ],
+  "expect_closed": [
+   "tn_magalir_urimai"
+  ]
+ },
+ {
+  "name": "salem grandmother",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "rural",
+   "annual_family_income": 60000,
+   "is_bpl": true,
+   "owns_pucca_house": true,
+   "has_lpg_connection": true,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "owns_four_wheeler": false
+  },
+  "members": [
+   {
+    "name": "Kamala",
+    "relation": "self",
+    "age": 81,
+    "gender": "female",
+    "has_bank_account": true,
+    "is_family_head": true
+   }
+  ],
+  "expect_benefits": {
+   "ignoaps": [
+    "kamala"
+   ],
+   "pmjay_vay_vandana": [
+    "kamala"
+   ],
+   "tn_elderly_health": [
+    "kamala"
+   ],
+   "tn_cmchis": [
+    "kamala"
+   ]
+  },
+  "expect_closed": [
+   "tn_magalir_urimai"
+  ],
+  "expect_annual_cash_total": 6000
+ },
+ {
+  "name": "sc engineering student",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "urban",
+   "annual_family_income": 220000,
+   "category": "sc",
+   "is_income_tax_payer": false
+  },
+  "members": [
+   {
+    "name": "Arjun",
+    "relation": "self",
+    "age": 19,
+    "gender": "male",
+    "occupation": "student",
+    "education_level": "undergraduate",
+    "studied_govt_school_6_to_12": true,
+    "class12_top_80_percentile": true,
+    "has_bank_account": true
+   }
+  ],
+  "expect_benefits": {
+   "pms_sc": [
+    "arjun"
+   ],
+   "csss": [
+    "arjun"
+   ],
+   "tn_tamizh_pudhalvan": [
+    "arjun"
+   ]
+  },
+  "expect_conflicts": 1,
+  "expect_annual_cash_total": 24000
+ },
+ {
+  "name": "thanjavur potter family",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "rural",
+   "annual_family_income": 95000,
+   "category": "mbc",
+   "is_bpl": true,
+   "owns_pucca_house": false,
+   "has_lpg_connection": true,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "owns_four_wheeler": false,
+   "owns_agricultural_land": false
+  },
+  "members": [
+   {
+    "name": "Senthil",
+    "relation": "self",
+    "age": 45,
+    "gender": "male",
+    "occupation": "artisan",
+    "artisan_trade": true,
+    "availed_govt_business_loan_5y": false,
+    "has_bank_account": true
+   },
+   {
+    "name": "Meena",
+    "relation": "wife",
+    "age": 41,
+    "gender": "female",
+    "occupation": "homemaker",
+    "has_bank_account": false,
+    "is_family_head": true
+   },
+   {
+    "name": "Karthik",
+    "relation": "son",
+    "age": 16,
+    "gender": "male",
+    "occupation": "student",
+    "education_level": "class_11_12",
+    "studied_govt_school_6_to_12": true
+   }
+  ],
+  "expect_benefits": {
+   "pm_vishwakarma": [
+    "senthil"
+   ],
+   "pmay_gramin": [
+    "meena"
+   ],
+   "tn_cmchis": [
+    "meena"
+   ],
+   "pmjdy": [
+    "meena"
+   ]
+  },
+  "expect_not": [
+   "pm_kisan"
+  ],
+  "expect_unlocks": {
+   "meena": [
+    "pmjjby",
+    "pmsby"
+   ],
+   "karthik": [
+    "tn_tamizh_pudhalvan"
+   ]
+  }
+ },
+ {
+  "name": "coimbatore it couple",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "urban",
+   "annual_family_income": 1800000,
+   "is_income_tax_payer": true,
+   "owns_pucca_house": true,
+   "owns_four_wheeler": true,
+   "govt_employee_in_family": false
+  },
+  "members": [
+   {
+    "name": "Vikram",
+    "relation": "self",
+    "age": 32,
+    "gender": "male",
+    "occupation": "salaried_private",
+    "has_bank_account": true
+   },
+   {
+    "name": "Priya",
+    "relation": "wife",
+    "age": 30,
+    "gender": "female",
+    "occupation": "salaried_private",
+    "has_bank_account": true
+   },
+   {
+    "name": "Appa",
+    "relation": "father",
+    "age": 71,
+    "gender": "male",
+    "occupation": "retired",
+    "has_bank_account": true
+   }
+  ],
+  "expect_benefits": {
+   "pmjay_vay_vandana": [
+    "appa"
+   ],
+   "tn_elderly_health": [
+    "appa"
+   ],
+   "pmsby": [
+    "priya",
+    "vikram"
+   ]
+  },
+  "expect_not": [
+   "apy",
+   "tn_cmchis",
+   "pmay_urban"
+  ],
+  "expect_annual_cash_total": 0
+ },
+ {
+  "name": "tailoring entrepreneur",
+  "household": {
+   "state": "Tamil Nadu",
+   "residence": "urban",
+   "annual_family_income": 240000,
+   "category": "sc",
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "owns_four_wheeler": false
+  },
+  "members": [
+   {
+    "name": "Anitha",
+    "relation": "self",
+    "age": 29,
+    "gender": "female",
+    "occupation": "self_employed",
+    "wants_business_loan": true,
+    "business_stage": "new",
+    "has_bank_account": true,
+    "availed_govt_business_loan_5y": false,
+    "artisan_trade": true
+   }
+  ],
+  "expect_benefits": {
+   "stand_up_india": [
+    "anitha"
+   ],
+   "pmmy": [
+    "anitha"
+   ],
+   "pm_vishwakarma": [
+    "anitha"
+   ],
+   "apy": [
+    "anitha"
+   ]
+  }
+ },
+ {
+  "name": "kerala couple",
+  "household": {
+   "state": "Kerala",
+   "residence": "rural",
+   "annual_family_income": 90000,
+   "is_bpl": true
+  },
+  "members": [
+   {
+    "name": "Thomas",
+    "relation": "self",
+    "age": 62,
+    "gender": "male",
+    "has_bank_account": true
+   },
+   {
+    "name": "Mary",
+    "relation": "wife",
+    "age": 72,
+    "gender": "female",
+    "has_bank_account": true
+   }
+  ],
+  "expect_benefits": {
+   "ignoaps": [
+    "mary",
+    "thomas"
+   ],
+   "pmjay_vay_vandana": [
+    "mary"
+   ]
+  },
+  "expect_not": [
+   "tn_elderly_health",
+   "tn_cmchis",
+   "tn_magalir_urimai"
+  ],
+  "expect_annual_cash_total": 4800
+ }
+]

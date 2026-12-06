@@ -1,0 +1,45 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "rural",
+    "annual_family_income": 95000,
+    "category": "mbc",
+    "is_bpl": true,
+    "owns_pucca_house": false,
+    "has_lpg_connection": true,
+    "is_income_tax_payer": false,
+    "govt_employee_in_family": false,
+    "owns_four_wheeler": false,
+    "owns_agricultural_land": false
+  },
+  "members": [
+    {
+      "name": "Senthil",
+      "relation": "self",
+      "age": 45,
+      "gender": "male",
+      "occupation": "artisan",
+      "artisan_trade": true,
+      "availed_govt_business_loan_5y": false,
+      "has_bank_account": true
+    },
+    {
+      "name": "Meena",
+      "relation": "wife",
+      "age": 41,
+      "gender": "female",
+      "occupation": "homemaker",
+      "has_bank_account": false,
+      "is_family_head": true
+    },
+    {
+      "name": "Karthik",
+      "relation": "son",
+      "age": 16,
+      "gender": "male",
+      "occupation": "student",
+      "education_level": "class_11_12",
+      "studied_govt_school_6_to_12": true
+    }
+  ]
+}

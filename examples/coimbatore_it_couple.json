@@ -1,0 +1,37 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "urban",
+    "annual_family_income": 1800000,
+    "is_income_tax_payer": true,
+    "owns_pucca_house": true,
+    "owns_four_wheeler": true,
+    "govt_employee_in_family": false
+  },
+  "members": [
+    {
+      "name": "Vikram",
+      "relation": "self",
+      "age": 32,
+      "gender": "male",
+      "occupation": "salaried_private",
+      "has_bank_account": true
+    },
+    {
+      "name": "Priya",
+      "relation": "wife",
+      "age": 30,
+      "gender": "female",
+      "occupation": "salaried_private",
+      "has_bank_account": true
+    },
+    {
+      "name": "Appa",
+      "relation": "father",
+      "age": 71,
+      "gender": "male",
+      "occupation": "retired",
+      "has_bank_account": true
+    }
+  ]
+}

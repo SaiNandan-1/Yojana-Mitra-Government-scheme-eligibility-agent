@@ -1,0 +1,22 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "urban",
+    "annual_family_income": 220000,
+    "category": "sc",
+    "is_income_tax_payer": false
+  },
+  "members": [
+    {
+      "name": "Arjun",
+      "relation": "self",
+      "age": 19,
+      "gender": "male",
+      "occupation": "student",
+      "education_level": "undergraduate",
+      "studied_govt_school_6_to_12": true,
+      "class12_top_80_percentile": true,
+      "has_bank_account": true
+    }
+  ]
+}

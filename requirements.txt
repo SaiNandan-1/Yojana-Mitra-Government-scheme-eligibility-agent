@@ -1,0 +1,6 @@
+# Pinned runtime dependencies (audited with pip-audit on 2026-12-04).
+ollama==0.6.5
+chromadb==1.5.9
+pydantic==2.13.5
+streamlit==1.67.0
+python-dotenv==1.2.3

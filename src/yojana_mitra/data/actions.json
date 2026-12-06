@@ -1,0 +1,18 @@
+{
+  "_doc": "Changes a household can actually make (actions) or will reach in time (milestones). Used by near-miss analysis. Income and category are never treated as changeable.",
+  "actions": {
+    "open_bank_account": {
+      "set": {"has_bank_account": true},
+      "applies_if": {"field": "has_bank_account", "op": "is_false"},
+      "text": "Open a zero-balance savings account (PM Jan Dhan Yojana) at any bank or Bank Mitra"
+    }
+  },
+  "milestones": {
+    "join_higher_education": {
+      "set": {"education_level": "undergraduate"},
+      "applies_if": {"field": "education_level", "op": "eq", "value": "class_11_12"},
+      "text": "After joining a degree, diploma, polytechnic or ITI course"
+    }
+  },
+  "age_horizon_years": 5
+}

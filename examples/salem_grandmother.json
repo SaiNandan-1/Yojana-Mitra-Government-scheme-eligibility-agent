@@ -1,0 +1,23 @@
+{
+  "household": {
+    "state": "Tamil Nadu",
+    "residence": "rural",
+    "annual_family_income": 60000,
+    "is_bpl": true,
+    "owns_pucca_house": true,
+    "has_lpg_connection": true,
+    "is_income_tax_payer": false,
+    "govt_employee_in_family": false,
+    "owns_four_wheeler": false
+  },
+  "members": [
+    {
+      "name": "Kamala",
+      "relation": "self",
+      "age": 81,
+      "gender": "female",
+      "has_bank_account": true,
+      "is_family_head": true
+    }
+  ]
+}

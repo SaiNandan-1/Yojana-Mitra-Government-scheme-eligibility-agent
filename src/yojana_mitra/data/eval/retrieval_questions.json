@@ -1,0 +1,143 @@
+[
+ {
+  "q": "I am a farmer with my own land, is there any yearly cash support?",
+  "scheme": "pm_kisan"
+ },
+ {
+  "q": "How much money do farmers get every year and in how many instalments?",
+  "scheme": "pm_kisan"
+ },
+ {
+  "q": "Free hospital treatment up to 5 lakh for poor families",
+  "scheme": "pmjay"
+ },
+ {
+  "q": "Health card for senior citizens above 70 years",
+  "scheme": "pmjay_vay_vandana"
+ },
+ {
+  "q": "Help to build a house in a city for low income family",
+  "scheme": "pmay_urban"
+ },
+ {
+  "q": "Home loan interest subsidy for middle income group",
+  "scheme": "pmay_urban"
+ },
+ {
+  "q": "Money to build a pucca house in my village, I live in a kutcha house",
+  "scheme": "pmay_gramin"
+ },
+ {
+  "q": "Free LPG gas connection for a poor woman",
+  "scheme": "pmuy"
+ },
+ {
+  "q": "Cooking gas cylinder subsidy for Ujjwala beneficiaries",
+  "scheme": "pmuy"
+ },
+ {
+  "q": "Savings account for my daughter's education and marriage",
+  "scheme": "ssy"
+ },
+ {
+  "q": "What is the minimum and maximum deposit for a girl child savings account?",
+  "scheme": "ssy"
+ },
+ {
+  "q": "Monthly pension after 60 for unorganised sector workers",
+  "scheme": "apy"
+ },
+ {
+  "q": "Which pension scheme can I join between 18 and 40 years of age?",
+  "scheme": "apy"
+ },
+ {
+  "q": "Life insurance of 2 lakh for 436 rupees per year",
+  "scheme": "pmjjby"
+ },
+ {
+  "q": "Accident insurance cover for 20 rupees premium",
+  "scheme": "pmsby"
+ },
+ {
+  "q": "Open a zero balance bank account with RuPay card",
+  "scheme": "pmjdy"
+ },
+ {
+  "q": "Scholarship for Scheduled Caste students after class 10",
+  "scheme": "pms_sc"
+ },
+ {
+  "q": "Fee reimbursement for SC students in college",
+  "scheme": "pms_sc"
+ },
+ {
+  "q": "Merit scholarship for students above 80th percentile in class 12",
+  "scheme": "csss"
+ },
+ {
+  "q": "Scholarship of 12000 rupees per year for graduation students",
+  "scheme": "csss"
+ },
+ {
+  "q": "Support for carpenters, tailors and potters with toolkit and loan",
+  "scheme": "pm_vishwakarma"
+ },
+ {
+  "q": "Traditional artisan training stipend 500 rupees per day",
+  "scheme": "pm_vishwakarma"
+ },
+ {
+  "q": "Collateral free loan for a small shop or business up to 10 lakh",
+  "scheme": "pmmy"
+ },
+ {
+  "q": "Shishu Kishore Tarun loan categories",
+  "scheme": "pmmy"
+ },
+ {
+  "q": "Bank loan between 10 lakh and 1 crore for SC ST or women starting a new enterprise",
+  "scheme": "stand_up_india"
+ },
+ {
+  "q": "Greenfield enterprise loan for women entrepreneurs",
+  "scheme": "stand_up_india"
+ },
+ {
+  "q": "Old age pension for elderly people below poverty line",
+  "scheme": "ignoaps"
+ },
+ {
+  "q": "Money for pregnant women and new mothers",
+  "scheme": "pmmvy"
+ },
+ {
+  "q": "Maternity benefit 5000 rupees for first child",
+  "scheme": "pmmvy"
+ },
+ {
+  "q": "Monthly 1000 rupees for women heads of family in Tamil Nadu",
+  "scheme": "tn_magalir_urimai",
+  "state": "Tamil Nadu"
+ },
+ {
+  "q": "Monthly assistance for girls from government schools who join college",
+  "scheme": "tn_pudhumai_penn",
+  "state": "Tamil Nadu"
+ },
+ {
+  "q": "1000 rupees a month for boys from government schools in higher education",
+  "scheme": "tn_tamizh_pudhalvan",
+  "state": "Tamil Nadu"
+ },
+ {
+  "q": "Tamil Nadu health insurance for families with income below 1.2 lakh",
+  "scheme": "tn_cmchis",
+  "state": "Tamil Nadu"
+ },
+ {
+  "q": "Free treatment for senior citizens above 70 in Tamil Nadu with no income limit",
+  "scheme": "tn_elderly_health",
+  "state": "Tamil Nadu"
+ }
+]

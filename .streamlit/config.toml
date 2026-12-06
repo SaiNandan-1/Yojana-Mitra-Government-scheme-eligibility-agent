@@ -1,0 +1,20 @@
+[server]
+address = "127.0.0.1"       # local only: citizen data never leaves this machine
+maxUploadSize = 1
+enableXsrfProtection = true
+enableCORS = true
+enableStaticServing = false
+headless = true
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[runner]
+magicEnabled = false
+
+[theme]
+primaryColor = "#1F4E79"

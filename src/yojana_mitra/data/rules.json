@@ -1,0 +1,658 @@
+{
+  "_doc": "Machine-checkable eligibility rules. Leaf: {field, op, value}. Groups: all / any / not. Missing profile fields evaluate to UNKNOWN (three-valued logic). 'verify' = final eligibility is decided by an official list or by appraisal, so a pass becomes 'likely_eligible'.",
+  "pm_kisan": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "farmer",
+          "reason": "for farmer families"
+        },
+        {
+          "field": "owns_agricultural_land",
+          "op": "is_true",
+          "reason": "the family must own cultivable land"
+        },
+        {
+          "field": "is_income_tax_payer",
+          "op": "is_false",
+          "reason": "income tax payers are excluded"
+        },
+        {
+          "field": "govt_employee_in_family",
+          "op": "is_false",
+          "reason": "families with a serving or retired government employee are excluded"
+        },
+        {
+          "field": "is_professional",
+          "op": "is_false",
+          "reason": "registered professionals (doctor, engineer, lawyer, CA, architect) are excluded"
+        }
+      ]
+    }
+  },
+  "pmjay": {
+    "verify": true,
+    "rule": {
+      "field": "is_bpl",
+      "op": "is_true",
+      "reason": "families on SECC 2011 or state lists, typically BPL/ration-card households"
+    }
+  },
+  "pmay_urban": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "residence",
+          "op": "eq",
+          "value": "urban",
+          "reason": "for urban households"
+        },
+        {
+          "field": "annual_family_income",
+          "op": "lte",
+          "value": 900000,
+          "reason": "annual household income up to ₹9 lakh (EWS/LIG/MIG)"
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "is_false",
+          "reason": "no family member may own a pucca house anywhere in India"
+        }
+      ]
+    }
+  },
+  "pmay_gramin": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "residence",
+          "op": "eq",
+          "value": "rural",
+          "reason": "for rural households"
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "is_false",
+          "reason": "for houseless or kutcha-house households"
+        },
+        {
+          "field": "annual_family_income",
+          "op": "lte",
+          "value": 180000,
+          "reason": "no member may earn more than ₹15,000 per month"
+        },
+        {
+          "field": "is_income_tax_payer",
+          "op": "is_false",
+          "reason": "income tax payers are excluded"
+        },
+        {
+          "field": "govt_employee_in_family",
+          "op": "is_false",
+          "reason": "households with a government employee are excluded"
+        }
+      ]
+    }
+  },
+  "pmuy": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female",
+          "reason": "the connection is given to an adult woman"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "applicant must be 18 or older"
+        },
+        {
+          "field": "has_lpg_connection",
+          "op": "is_false",
+          "reason": "the household must not already have an LPG connection"
+        },
+        {
+          "any": [
+            {
+              "field": "is_bpl",
+              "op": "is_true",
+              "reason": "poor household (BPL/AAY or deprivation declaration)"
+            },
+            {
+              "field": "category",
+              "op": "in",
+              "value": [
+                "sc",
+                "st"
+              ],
+              "reason": "SC/ST households qualify"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ssy": {
+    "verify": false,
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female",
+          "reason": "the account is for a girl child"
+        },
+        {
+          "field": "age",
+          "op": "lt",
+          "value": 10,
+          "reason": "the girl must be below 10 years of age"
+        }
+      ]
+    }
+  },
+  "apy": {
+    "verify": false,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "entry age 18 to 40"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 40,
+          "reason": "entry age 18 to 40"
+        },
+        {
+          "field": "has_bank_account",
+          "op": "is_true",
+          "reason": "a savings bank or post office account is needed"
+        },
+        {
+          "field": "is_income_tax_payer",
+          "op": "is_false",
+          "reason": "income tax payers cannot join (since 1 Oct 2022)"
+        }
+      ]
+    }
+  },
+  "pmjjby": {
+    "verify": false,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "entry age 18 to 50"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 50,
+          "reason": "entry age 18 to 50"
+        },
+        {
+          "field": "has_bank_account",
+          "op": "is_true",
+          "reason": "a savings bank or post office account is needed"
+        }
+      ]
+    }
+  },
+  "pmsby": {
+    "verify": false,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "age 18 to 70"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 70,
+          "reason": "age 18 to 70"
+        },
+        {
+          "field": "has_bank_account",
+          "op": "is_true",
+          "reason": "a savings bank or post office account is needed"
+        }
+      ]
+    }
+  },
+  "pmjdy": {
+    "verify": false,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 10,
+          "reason": "age 10 or above"
+        },
+        {
+          "field": "has_bank_account",
+          "op": "is_false",
+          "reason": "for people who do not yet have a bank account"
+        }
+      ]
+    }
+  },
+  "pms_sc": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "category",
+          "op": "eq",
+          "value": "sc",
+          "reason": "for Scheduled Caste students"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student",
+          "reason": "for students"
+        },
+        {
+          "field": "education_level",
+          "op": "in",
+          "value": [
+            "class_11_12",
+            "diploma",
+            "iti",
+            "undergraduate",
+            "postgraduate"
+          ],
+          "reason": "for post-matric courses (Class 11 onwards)"
+        },
+        {
+          "field": "annual_family_income",
+          "op": "lte",
+          "value": 250000,
+          "reason": "parents' income up to ₹2.5 lakh"
+        }
+      ]
+    }
+  },
+  "csss": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student",
+          "reason": "for students"
+        },
+        {
+          "field": "education_level",
+          "op": "in",
+          "value": [
+            "undergraduate",
+            "postgraduate"
+          ],
+          "reason": "for regular UG/PG courses"
+        },
+        {
+          "field": "class12_top_80_percentile",
+          "op": "is_true",
+          "reason": "above the 80th percentile in the Class 12 board exam"
+        },
+        {
+          "field": "annual_family_income",
+          "op": "lte",
+          "value": 450000,
+          "reason": "family income up to ₹4.5 lakh"
+        }
+      ]
+    }
+  },
+  "pm_vishwakarma": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "minimum age 18"
+        },
+        {
+          "field": "artisan_trade",
+          "op": "is_true",
+          "reason": "must work in one of the 18 traditional trades"
+        },
+        {
+          "field": "availed_govt_business_loan_5y",
+          "op": "is_false",
+          "reason": "no PMEGP/SVANidhi/Mudra loan in the last 5 years (unless fully repaid)"
+        },
+        {
+          "field": "govt_employee_in_family",
+          "op": "is_false",
+          "reason": "government employees and their families are excluded"
+        }
+      ]
+    }
+  },
+  "pmmy": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "adult borrowers"
+        },
+        {
+          "field": "wants_business_loan",
+          "op": "is_true",
+          "reason": "for a non-farm income-generating business"
+        }
+      ]
+    }
+  },
+  "stand_up_india": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18,
+          "reason": "minimum age 18"
+        },
+        {
+          "field": "wants_business_loan",
+          "op": "is_true",
+          "reason": "for a business loan"
+        },
+        {
+          "field": "business_stage",
+          "op": "eq",
+          "value": "new",
+          "reason": "only for a new (greenfield) enterprise"
+        },
+        {
+          "any": [
+            {
+              "field": "gender",
+              "op": "eq",
+              "value": "female",
+              "reason": "women entrepreneurs qualify"
+            },
+            {
+              "field": "category",
+              "op": "in",
+              "value": [
+                "sc",
+                "st"
+              ],
+              "reason": "SC/ST entrepreneurs qualify"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ignoaps": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60,
+          "reason": "age 60 or above"
+        },
+        {
+          "field": "is_bpl",
+          "op": "is_true",
+          "reason": "below-poverty-line household"
+        }
+      ]
+    }
+  },
+  "pmmvy": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female",
+          "reason": "for mothers"
+        },
+        {
+          "field": "is_pregnant_or_lactating",
+          "op": "is_true",
+          "reason": "for pregnant women and lactating mothers"
+        },
+        {
+          "field": "govt_employee_self",
+          "op": "is_false",
+          "reason": "women in regular government/PSU employment are excluded"
+        },
+        {
+          "any": [
+            {
+              "field": "category",
+              "op": "in",
+              "value": [
+                "sc",
+                "st"
+              ],
+              "reason": "SC/ST women qualify"
+            },
+            {
+              "field": "is_bpl",
+              "op": "is_true",
+              "reason": "BPL ration-card holders qualify"
+            },
+            {
+              "field": "disability_percent",
+              "op": "gte",
+              "value": 40,
+              "reason": "women with 40%+ disability qualify"
+            },
+            {
+              "field": "annual_family_income",
+              "op": "lt",
+              "value": 800000,
+              "reason": "net family income below ₹8 lakh qualifies"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "pmjay_vay_vandana": {
+    "verify": false,
+    "rule": {
+      "field": "age",
+      "op": "gte",
+      "value": 70,
+      "reason": "everyone aged 70 or above"
+    }
+  },
+  "tn_magalir_urimai": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu",
+          "reason": "for Tamil Nadu residents"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female",
+          "reason": "for the woman head of the family"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 21,
+          "reason": "aged 21 or above"
+        },
+        {
+          "field": "annual_family_income",
+          "op": "lt",
+          "value": 250000,
+          "reason": "family income below ₹2.5 lakh"
+        },
+        {
+          "field": "is_income_tax_payer",
+          "op": "is_false",
+          "reason": "income tax payers are excluded"
+        },
+        {
+          "field": "govt_employee_in_family",
+          "op": "is_false",
+          "reason": "government employees/pensioners are excluded"
+        },
+        {
+          "field": "owns_four_wheeler",
+          "op": "is_false",
+          "reason": "families owning a four-wheeler are excluded"
+        }
+      ]
+    }
+  },
+  "tn_pudhumai_penn": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu",
+          "reason": "for Tamil Nadu students"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female",
+          "reason": "for girl students"
+        },
+        {
+          "field": "studied_govt_school_6_to_12",
+          "op": "is_true",
+          "reason": "studied Classes 6–12 in a government school"
+        },
+        {
+          "field": "education_level",
+          "op": "in",
+          "value": [
+            "undergraduate",
+            "diploma",
+            "iti"
+          ],
+          "reason": "now in a UG, diploma, polytechnic or ITI course"
+        }
+      ]
+    }
+  },
+  "tn_tamizh_pudhalvan": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu",
+          "reason": "for Tamil Nadu students"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "male",
+          "reason": "for boy students"
+        },
+        {
+          "field": "studied_govt_school_6_to_12",
+          "op": "is_true",
+          "reason": "studied Classes 6–12 in a government school"
+        },
+        {
+          "field": "education_level",
+          "op": "in",
+          "value": [
+            "undergraduate",
+            "diploma",
+            "iti"
+          ],
+          "reason": "now in a UG, diploma, polytechnic or ITI course"
+        }
+      ]
+    }
+  },
+  "tn_cmchis": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu",
+          "reason": "for Tamil Nadu residents"
+        },
+        {
+          "any": [
+            {
+              "field": "annual_family_income",
+              "op": "lt",
+              "value": 120000,
+              "reason": "family income below ₹1.20 lakh"
+            },
+            {
+              "field": "family_has_disabled_member",
+              "op": "is_true",
+              "reason": "families with a differently abled member have no income ceiling"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "tn_elderly_health": {
+    "verify": true,
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu",
+          "reason": "for Tamil Nadu residents"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 70,
+          "reason": "aged 70 or above, no income limit"
+        }
+      ]
+    }
+  }
+}

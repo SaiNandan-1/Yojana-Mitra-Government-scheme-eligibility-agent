@@ -1,0 +1,24 @@
+{
+  "household": {
+    "state": "Kerala",
+    "residence": "rural",
+    "annual_family_income": 90000,
+    "is_bpl": true
+  },
+  "members": [
+    {
+      "name": "Thomas",
+      "relation": "self",
+      "age": 62,
+      "gender": "male",
+      "has_bank_account": true
+    },
+    {
+      "name": "Mary",
+      "relation": "wife",
+      "age": 72,
+      "gender": "female",
+      "has_bank_account": true
+    }
+  ]
+}

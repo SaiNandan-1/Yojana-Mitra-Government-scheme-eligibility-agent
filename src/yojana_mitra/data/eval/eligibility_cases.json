@@ -1,0 +1,404 @@
+[
+ {
+  "name": "Small farmer, UP",
+  "profile": {
+   "state": "Uttar Pradesh",
+   "age": 45,
+   "gender": "male",
+   "occupation": "farmer",
+   "owns_agricultural_land": true,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "is_professional": false,
+   "has_bank_account": true
+  },
+  "expect": {
+   "pm_kisan": "likely_eligible",
+   "apy": "not_eligible",
+   "pmjjby": "eligible",
+   "pmsby": "eligible",
+   "pmjdy": "not_eligible"
+  }
+ },
+ {
+  "name": "Farmer who pays income tax",
+  "profile": {
+   "state": "Punjab",
+   "age": 50,
+   "occupation": "farmer",
+   "owns_agricultural_land": true,
+   "is_income_tax_payer": true
+  },
+  "expect": {
+   "pm_kisan": "not_eligible",
+   "apy": "not_eligible"
+  }
+ },
+ {
+  "name": "Farmer, tax status unknown",
+  "profile": {
+   "state": "Bihar",
+   "age": 38,
+   "occupation": "farmer",
+   "owns_agricultural_land": true
+  },
+  "expect": {
+   "pm_kisan": "needs_info",
+   "apy": "needs_info"
+  }
+ },
+ {
+  "name": "Senior citizen 72, not BPL",
+  "profile": {
+   "state": "Kerala",
+   "age": 72,
+   "is_bpl": false
+  },
+  "expect": {
+   "pmjay_vay_vandana": "eligible",
+   "pmjay": "not_eligible",
+   "ignoaps": "not_eligible",
+   "pmsby": "not_eligible"
+  }
+ },
+ {
+  "name": "BPL senior 65",
+  "profile": {
+   "state": "Odisha",
+   "age": 65,
+   "is_bpl": true,
+   "has_bank_account": true
+  },
+  "expect": {
+   "pmjay": "likely_eligible",
+   "ignoaps": "likely_eligible",
+   "pmsby": "eligible",
+   "pmjjby": "not_eligible",
+   "pmjay_vay_vandana": "not_eligible"
+  }
+ },
+ {
+  "name": "SC undergraduate, income 2 lakh, 85th percentile",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 19,
+   "category": "sc",
+   "occupation": "student",
+   "education_level": "undergraduate",
+   "annual_family_income": 200000,
+   "class12_top_80_percentile": true
+  },
+  "expect": {
+   "pms_sc": "likely_eligible",
+   "csss": "likely_eligible"
+  }
+ },
+ {
+  "name": "OBC undergraduate, income 5 lakh",
+  "profile": {
+   "state": "Gujarat",
+   "age": 20,
+   "category": "obc",
+   "occupation": "student",
+   "education_level": "undergraduate",
+   "annual_family_income": 500000,
+   "class12_top_80_percentile": true
+  },
+  "expect": {
+   "pms_sc": "not_eligible",
+   "csss": "not_eligible"
+  }
+ },
+ {
+  "name": "Rural woman without LPG, SC",
+  "profile": {
+   "state": "Rajasthan",
+   "age": 28,
+   "gender": "female",
+   "category": "sc",
+   "has_lpg_connection": false,
+   "residence": "rural"
+  },
+  "expect": {
+   "pmuy": "likely_eligible"
+  }
+ },
+ {
+  "name": "Woman with LPG already",
+  "profile": {
+   "state": "Rajasthan",
+   "age": 28,
+   "gender": "female",
+   "is_bpl": true,
+   "has_lpg_connection": true
+  },
+  "expect": {
+   "pmuy": "not_eligible"
+  }
+ },
+ {
+  "name": "Pregnant woman, income 3 lakh",
+  "profile": {
+   "state": "Assam",
+   "age": 26,
+   "gender": "female",
+   "is_pregnant_or_lactating": true,
+   "govt_employee_self": false,
+   "annual_family_income": 300000
+  },
+  "expect": {
+   "pmmvy": "likely_eligible"
+  }
+ },
+ {
+  "name": "Pregnant woman, govt employee",
+  "profile": {
+   "state": "Assam",
+   "age": 29,
+   "gender": "female",
+   "is_pregnant_or_lactating": true,
+   "govt_employee_self": true,
+   "annual_family_income": 300000
+  },
+  "expect": {
+   "pmmvy": "not_eligible"
+  }
+ },
+ {
+  "name": "Carpenter, no prior loans",
+  "profile": {
+   "state": "Madhya Pradesh",
+   "age": 35,
+   "gender": "male",
+   "artisan_trade": true,
+   "availed_govt_business_loan_5y": false,
+   "govt_employee_in_family": false
+  },
+  "expect": {
+   "pm_vishwakarma": "likely_eligible"
+  }
+ },
+ {
+  "name": "Woman starting a new business",
+  "profile": {
+   "state": "Delhi",
+   "age": 32,
+   "gender": "female",
+   "wants_business_loan": true,
+   "business_stage": "new"
+  },
+  "expect": {
+   "stand_up_india": "likely_eligible",
+   "pmmy": "likely_eligible"
+  }
+ },
+ {
+  "name": "General-category man expanding a shop",
+  "profile": {
+   "state": "Delhi",
+   "age": 40,
+   "gender": "male",
+   "category": "general",
+   "wants_business_loan": true,
+   "business_stage": "existing"
+  },
+  "expect": {
+   "stand_up_india": "not_eligible",
+   "pmmy": "likely_eligible"
+  }
+ },
+ {
+  "name": "Urban family with no house, income 5 lakh",
+  "profile": {
+   "state": "Telangana",
+   "age": 34,
+   "residence": "urban",
+   "annual_family_income": 500000,
+   "owns_pucca_house": false
+  },
+  "expect": {
+   "pmay_urban": "likely_eligible",
+   "pmay_gramin": "not_eligible"
+  }
+ },
+ {
+  "name": "Rural family, kutcha house, income 1.2 lakh",
+  "profile": {
+   "state": "Jharkhand",
+   "age": 40,
+   "residence": "rural",
+   "owns_pucca_house": false,
+   "annual_family_income": 120000,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false
+  },
+  "expect": {
+   "pmay_gramin": "likely_eligible",
+   "pmay_urban": "not_eligible"
+  }
+ },
+ {
+  "name": "Girl aged 6",
+  "profile": {
+   "state": "Haryana",
+   "age": 6,
+   "gender": "female"
+  },
+  "expect": {
+   "ssy": "eligible"
+  }
+ },
+ {
+  "name": "Teen without bank account",
+  "profile": {
+   "state": "Goa",
+   "age": 15,
+   "has_bank_account": false
+  },
+  "expect": {
+   "pmjdy": "eligible",
+   "apy": "not_eligible"
+  }
+ },
+ {
+  "name": "Boy aged 6 (SSY is for girls)",
+  "profile": {
+   "state": "Haryana",
+   "age": 6,
+   "gender": "male"
+  },
+  "expect": {
+   "ssy": "not_eligible"
+  }
+ },
+ {
+  "name": "TN woman head, income 1.8 lakh",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 45,
+   "gender": "female",
+   "annual_family_income": 180000,
+   "is_income_tax_payer": false,
+   "govt_employee_in_family": false,
+   "owns_four_wheeler": false
+  },
+  "expect": {
+   "tn_magalir_urimai": "likely_eligible",
+   "tn_cmchis": "needs_info"
+  }
+ },
+ {
+  "name": "TN woman, four-wheeler",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 45,
+   "gender": "female",
+   "annual_family_income": 180000,
+   "owns_four_wheeler": true
+  },
+  "expect": {
+   "tn_magalir_urimai": "not_eligible"
+  }
+ },
+ {
+  "name": "Kerala woman (TN scheme)",
+  "profile": {
+   "state": "Kerala",
+   "age": 45,
+   "gender": "female",
+   "annual_family_income": 100000
+  },
+  "expect": {
+   "tn_magalir_urimai": "not_eligible",
+   "tn_cmchis": "not_eligible"
+  }
+ },
+ {
+  "name": "TN family income 1 lakh",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 40,
+   "annual_family_income": 100000
+  },
+  "expect": {
+   "tn_cmchis": "likely_eligible"
+  }
+ },
+ {
+  "name": "TN family income 3 lakh, disabled member",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 40,
+   "annual_family_income": 300000,
+   "family_has_disabled_member": true
+  },
+  "expect": {
+   "tn_cmchis": "likely_eligible"
+  }
+ },
+ {
+  "name": "TN family income 3 lakh, no disabled member",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 40,
+   "annual_family_income": 300000,
+   "family_has_disabled_member": false
+  },
+  "expect": {
+   "tn_cmchis": "not_eligible"
+  }
+ },
+ {
+  "name": "TN girl in UG from govt school",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 18,
+   "gender": "female",
+   "studied_govt_school_6_to_12": true,
+   "education_level": "undergraduate"
+  },
+  "expect": {
+   "tn_pudhumai_penn": "likely_eligible",
+   "tn_tamizh_pudhalvan": "not_eligible"
+  }
+ },
+ {
+  "name": "TN boy in ITI from govt school",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 18,
+   "gender": "male",
+   "studied_govt_school_6_to_12": true,
+   "education_level": "iti"
+  },
+  "expect": {
+   "tn_tamizh_pudhalvan": "likely_eligible",
+   "tn_pudhumai_penn": "not_eligible"
+  }
+ },
+ {
+  "name": "TN boy from private school",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 19,
+   "gender": "male",
+   "studied_govt_school_6_to_12": false,
+   "education_level": "undergraduate"
+  },
+  "expect": {
+   "tn_tamizh_pudhalvan": "not_eligible"
+  }
+ },
+ {
+  "name": "TN senior 75, high income",
+  "profile": {
+   "state": "Tamil Nadu",
+   "age": 75,
+   "annual_family_income": 900000
+  },
+  "expect": {
+   "tn_elderly_health": "likely_eligible",
+   "pmjay_vay_vandana": "eligible"
+  }
+ }
+]

@@ -1,0 +1,147 @@
+{
+  "_doc": "Documents and application channels used by the roadmap planner. Tamil Nadu specifics where relevant.",
+  "documents": {
+    "aadhaar": {
+      "name": "Aadhaar card",
+      "get_at": "Aadhaar enrolment centre (many banks and post offices)",
+      "requires": []
+    },
+    "bank_account": {
+      "name": "Aadhaar-linked savings bank account",
+      "get_at": "Any bank branch or Bank Mitra; a zero-balance PM Jan Dhan account is enough",
+      "requires": [
+        "aadhaar"
+      ]
+    },
+    "ration_card": {
+      "name": "Family (smart) ration card",
+      "get_at": "TNPDS portal (tnpds.gov.in) or the taluk supply office",
+      "requires": [
+        "aadhaar"
+      ]
+    },
+    "income_certificate": {
+      "name": "Income certificate",
+      "get_at": "Arasu e-Sevai centre or tnesevai.tn.gov.in (Revenue Department)",
+      "requires": [
+        "aadhaar",
+        "ration_card"
+      ],
+      "esevai_code": "REV-103"
+    },
+    "community_certificate": {
+      "name": "Community certificate",
+      "get_at": "Arasu e-Sevai centre or tnesevai.tn.gov.in (Revenue Department)",
+      "requires": [
+        "aadhaar",
+        "ration_card"
+      ],
+      "esevai_code": "REV-101"
+    },
+    "nativity_certificate": {
+      "name": "Nativity (residence) certificate",
+      "get_at": "Arasu e-Sevai centre or tnesevai.tn.gov.in (Revenue Department)",
+      "requires": [
+        "aadhaar",
+        "ration_card"
+      ],
+      "esevai_code": "REV-102"
+    },
+    "land_records": {
+      "name": "Land records (patta / chitta)",
+      "get_at": "Tamil Nadu e-services land records portal or the taluk office",
+      "requires": []
+    },
+    "job_card": {
+      "name": "MGNREGA job card",
+      "get_at": "Gram Panchayat",
+      "requires": [
+        "aadhaar"
+      ]
+    },
+    "birth_certificate": {
+      "name": "Birth certificate",
+      "get_at": "Birth registrar of the local body (panchayat or municipality)",
+      "requires": []
+    },
+    "mcp_card": {
+      "name": "Mother and Child Protection (MCP) card",
+      "get_at": "Anganwadi centre or primary health centre when the pregnancy is registered",
+      "requires": []
+    },
+    "school_records": {
+      "name": "School records for Classes 6–12 (EMIS number, TC, marksheets)",
+      "get_at": "The school last attended",
+      "requires": []
+    },
+    "admission_proof": {
+      "name": "College/ITI admission proof (UMIS number)",
+      "get_at": "Your college, polytechnic or ITI office",
+      "requires": []
+    },
+    "marksheet_12": {
+      "name": "Class 12 marksheet",
+      "get_at": "Your school or board",
+      "requires": []
+    },
+    "business_plan": {
+      "name": "Business plan and machinery/stock quotations",
+      "get_at": "Prepare yourself; banks and MSME help desks can assist",
+      "requires": []
+    }
+  },
+  "channels": {
+    "bank": {
+      "name": "Your bank branch",
+      "order": 1
+    },
+    "csc": {
+      "name": "Common Service Centre / Arasu e-Sevai centre",
+      "order": 2
+    },
+    "collectorate": {
+      "name": "CMCHIS card centre at the District Collector's office",
+      "order": 3
+    },
+    "hospital_enrolment": {
+      "name": "Enrolment centre at a government hospital",
+      "order": 4
+    },
+    "post_office": {
+      "name": "Post office",
+      "order": 5
+    },
+    "lpg_distributor": {
+      "name": "LPG distributor (or pmuy.gov.in)",
+      "order": 6
+    },
+    "anganwadi": {
+      "name": "Anganwadi centre / ASHA worker",
+      "order": 7
+    },
+    "gram_panchayat": {
+      "name": "Gram Panchayat / Block Development Office",
+      "order": 8
+    },
+    "urban_local_body": {
+      "name": "Municipal / corporation office (or the PMAY-U portal)",
+      "order": 9
+    },
+    "institution": {
+      "name": "College, polytechnic or ITI nodal officer",
+      "order": 10
+    },
+    "nsp": {
+      "name": "National Scholarship Portal (online)",
+      "order": 11
+    },
+    "scholarship_portal": {
+      "name": "Scholarship portal, through your institution",
+      "order": 12
+    },
+    "online_portal": {
+      "name": "Official scheme portal or app (online)",
+      "order": 13
+    }
+  }
+}
