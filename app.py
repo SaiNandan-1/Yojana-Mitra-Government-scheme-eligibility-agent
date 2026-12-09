@@ -136,6 +136,13 @@ if "session" not in st.session_state:
 session = st.session_state.session
 
 # ---------------------------------------------------------------- sidebar
+def _is_local_model() -> bool:
+    try:
+        return get_settings().ollama_host.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]"))
+    except ConfigError:
+        return True
+
+
 with st.sidebar:
     st.header("Your family")
     summary = session.household.summary()
@@ -150,8 +157,11 @@ with st.sidebar:
         st.caption("Nothing yet. Tell the assistant about your family.")
     st.divider()
     st.button("🗑️ Clear my data and start over", on_click=_reset, use_container_width=True)
+    _local = _is_local_model()
     st.caption(
-        "Runs entirely on this computer (Ollama + ChromaDB). Nothing is saved after you close the page. "
+        ("Runs entirely on this computer (Ollama + ChromaDB). " if _local else
+         "Hosted demo: your messages are sent to Ollama Cloud to be read. For real family data, run it locally. ")
+        + "Nothing is saved after you close the page. "
         "This is guidance, not an official decision: confirm on the scheme portal or at an e-Sevai centre."
     )
 
