@@ -3,8 +3,30 @@
 from __future__ import annotations
 
 import logging
+import os
+import sys
+from pathlib import Path
 
 import streamlit as st
+
+# Streamlit Community Cloud installs requirements.txt but not this package, so make src/ importable.
+_SRC = Path(__file__).resolve().parent / "src"
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
+
+def _load_streamlit_secrets() -> None:
+    """On Streamlit Cloud, settings (and the Ollama API key) live in the app's Secrets, not in .env."""
+    try:
+        for key, value in st.secrets.items():
+            if isinstance(value, (str, int, float, bool)) and key.isupper():
+                os.environ.setdefault(key, str(value))
+    except Exception:  # noqa: BLE001
+        log_ = logging.getLogger("yojana_mitra.app")
+        log_.debug("no Streamlit secrets file; using environment and .env")  # normal when running locally
+
+
+_load_streamlit_secrets()
 
 from yojana_mitra.agent import AgentError, AgentReply
 from yojana_mitra.config import ConfigError, get_settings

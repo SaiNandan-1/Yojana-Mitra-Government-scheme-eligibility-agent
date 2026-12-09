@@ -212,3 +212,75 @@ def test_embedder_can_be_pinned_to_cpu():
     assert c.calls[-1]["options"] == {"num_gpu": 0}
     OllamaEmbedder(c, "bge-m3").embed_query("hello")
     assert "options" not in c.calls[-1]
+
+
+# ---------------------------------------------------------------- cloud mode (Ollama Cloud + Streamlit Cloud)
+def test_extract_without_schema_mode_parses_wrapped_json():
+    reply = 'Here you go:\n```json\n{"household": {"state": "Tamil Nadu"}, "members": []}\n```'
+    client = _ok_client(reply)
+    data = OllamaLLM(client, "gemma4:31b", structured=False).extract("rules", "We live in Chennai", {"type": "object"})
+    assert data == {"household": {"state": "Tamil Nadu"}, "members": []}
+    kw = client.kwargs
+    assert "format" not in kw and "think" not in kw  # gemma has no thinking switch; cloud has no schema mode
+    assert "ONE JSON object" in kw["messages"][0]["content"] and "/no_think" not in kw["messages"][0]["content"]
+
+
+def test_stream_omits_think_for_models_without_it():
+    client = _StreamClient(["Hi"])
+    assert "".join(OllamaLLM(client, "gemma4:31b").stream("s", "u")) == "Hi" and "think" not in client.kwargs
+
+
+@pytest.mark.parametrize("exc,msg", [
+    (type("E", (Exception,), {"status_code": 401})("unauthorized"), "API key"),
+    (type("E", (Exception,), {"status_code": 429})("too many requests"), "usage limit"),
+])
+def test_cloud_error_hints(exc, msg):
+    with pytest.raises(LLMError, match=msg):
+        OllamaLLM(_Client(exc=exc), "gemma4:31b").extract("s", "u", {})
+
+
+def test_cloud_settings_and_client(monkeypatch, tmp_path):
+    from yojana_mitra.config import get_settings
+    from yojana_mitra.factory import build_store, ollama_client
+
+    for k, v in {"OLLAMA_HOST": "https://ollama.com", "ALLOW_REMOTE_OLLAMA": "1", "OLLAMA_API_KEY": "secret-key",
+                 "EMBED_BACKEND": "hashing", "STRUCTURED_OUTPUT": "0", "AUTO_INGEST": "1",
+                 "CHROMA_DIR": str(tmp_path / "db")}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    try:
+        s = get_settings()
+        assert s.embed_backend == "hashing" and not s.structured_output and s.auto_ingest
+        assert "secret-key" not in repr(s)  # the key never shows up in logs or error pages
+        client = ollama_client(s)
+        assert client._client.headers["authorization"] == "Bearer secret-key"
+        assert type(build_store(s, client).embedder).__name__ == "HashingEmbedder"
+    finally:
+        get_settings.cache_clear()
+
+
+def test_bad_embed_backend_is_rejected(monkeypatch):
+    from yojana_mitra.config import ConfigError, get_settings
+
+    monkeypatch.setenv("EMBED_BACKEND", "openai")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ConfigError, match="EMBED_BACKEND"):
+            get_settings()
+    finally:
+        get_settings.cache_clear()
+
+
+def test_auto_ingest_builds_the_index(monkeypatch, tmp_path):
+    from yojana_mitra.config import get_settings
+    from yojana_mitra.factory import build_agent
+
+    monkeypatch.setenv("EMBED_BACKEND", "hashing")
+    monkeypatch.setenv("AUTO_INGEST", "1")
+    monkeypatch.setenv("CHROMA_DIR", str(tmp_path / "db"))
+    get_settings.cache_clear()
+    try:
+        agent = build_agent()
+        assert agent.services.store.count() > 100
+    finally:
+        get_settings.cache_clear()

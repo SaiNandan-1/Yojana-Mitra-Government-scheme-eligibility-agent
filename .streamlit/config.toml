@@ -1,5 +1,4 @@
 [server]
-address = "127.0.0.1"       # local only: citizen data never leaves this machine
 maxUploadSize = 1
 enableXsrfProtection = true
 enableCORS = true

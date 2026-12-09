@@ -84,32 +84,48 @@ class ThinkFilter:
 
 class OllamaLLM:
     def __init__(self, client: Any, model: str, num_ctx: int = 4096, temperature: float = 0.3,
-                 max_reply_tokens: int = 450, max_extract_tokens: int = 1024):
+                 max_reply_tokens: int = 450, max_extract_tokens: int = 1024, structured: bool = True):
         self.client = client
         self.model = model
         self.num_ctx = num_ctx
         self.temperature = temperature
         self.max_reply_tokens = max_reply_tokens
         self.max_extract_tokens = max_extract_tokens
+        self.structured = structured  # False for Ollama Cloud, which has no JSON-schema mode
+
+    @property
+    def _is_qwen3(self) -> bool:
+        return self.model.lower().startswith("qwen3")
+
+    def _think_off(self) -> dict[str, Any]:
+        # Only models with a thinking mode accept the switch; others (e.g. gemma) may reject it.
+        return {"think": False} if self._is_qwen3 else {}
 
     def _messages(self, system: str, user: str) -> list[dict[str, str]]:
         # Qwen3 reasons at length unless told "/no_think"; on a 4 GB GPU that multiplies the wait.
-        if self.model.lower().startswith("qwen3") and "/no_think" not in system:
+        if self._is_qwen3 and "/no_think" not in system:
             system += "\n\n/no_think"
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
     def extract(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        if self.structured:
+            fmt: dict[str, Any] = {"format": schema}
+        else:  # no schema mode: describe the shape and parse leniently
+            system += ("\n\nReply with ONE JSON object and nothing else, with exactly these keys: household (object), "
+                       "members (list of objects, each with a name), remove_members (list), question (string), "
+                       "off_topic (true/false). Field names and allowed values are exactly as described above.")
+            fmt = {}
         try:
             resp = self.client.chat(
-                model=self.model, messages=self._messages(system, user), format=schema, think=False,
-                keep_alive=KEEP_ALIVE, stream=False,
+                model=self.model, messages=self._messages(system, user), keep_alive=KEEP_ALIVE, stream=False,
                 options={"temperature": 0, "num_ctx": self.num_ctx, "num_predict": self.max_extract_tokens},
+                **fmt, **self._think_off(),
             )
         except Exception as exc:
             raise LLMError(_hint(exc, self.model)) from exc
         text = strip_reasoning(resp.message.content or "")
         try:
-            data = json.loads(text)
+            data = json.loads(text) if self.structured else first_json_object(text)
         except ValueError:
             # Output was cut off (num_predict) or the server ignored the schema. Save nothing rather
             # than guess; the user is asked to rephrase.
@@ -120,8 +136,8 @@ class OllamaLLM:
     def stream(self, system: str, user: str) -> Iterator[str]:
         try:
             chunks = self.client.chat(
-                model=self.model, messages=self._messages(system, user), think=False, keep_alive=KEEP_ALIVE,
-                stream=True,
+                model=self.model, messages=self._messages(system, user), keep_alive=KEEP_ALIVE, stream=True,
+                **self._think_off(),
                 options={"temperature": self.temperature, "num_ctx": self.num_ctx, "num_predict": self.max_reply_tokens},
             )
             filt = ThinkFilter()
@@ -137,10 +153,26 @@ class OllamaLLM:
             raise LLMError(_hint(exc, self.model)) from exc
 
 
+def first_json_object(text: str) -> Any:
+    """The first JSON object in a reply that may wrap it in prose or ```json fences."""
+    decoder = json.JSONDecoder()
+    i = text.find("{")
+    while i != -1:
+        try:
+            return decoder.raw_decode(text, i)[0]
+        except ValueError:
+            i = text.find("{", i + 1)
+    raise ValueError("no JSON object in reply")
+
+
 def _hint(exc: Exception, model: str) -> str:
     status = getattr(exc, "status_code", None)
     text = str(exc).lower()
     name = type(exc).__name__.lower()
+    if status in (401, 403) or "unauthorized" in text:
+        return "Ollama rejected the API key. Check OLLAMA_API_KEY."
+    if status == 429 or "rate limit" in text or "too many requests" in text:
+        return "The model service is busy or the usage limit was reached. Please try again in a minute."
     if status == 404 or "not found" in text:
         return f"Model '{model}' is not installed. Run: ollama pull {model}"
     # Timeouts first: TimeoutError is a subclass of OSError, and a slow model is not an unreachable one.
@@ -148,6 +180,7 @@ def _hint(exc: Exception, model: str) -> str:
         return (f"The model '{model}' took too long to answer. Close other heavy apps, check `ollama ps` shows "
                 "the model on the GPU, or raise LLM_TIMEOUT_S in .env (then restart the app).")
     if isinstance(exc, (ConnectionError, OSError)) or "connect" in text:
-        return "Cannot reach Ollama. Is it running? Start it with: ollama serve"
+        return ("Cannot reach Ollama. If it runs on this computer, start the Ollama app (or run: ollama serve). "
+                "If you use Ollama Cloud, check your internet connection and OLLAMA_HOST.")
     log.error("ollama call failed: %s", type(exc).__name__)
     return "The local language model failed. Please try again."

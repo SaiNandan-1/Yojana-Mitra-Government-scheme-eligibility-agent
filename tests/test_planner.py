@@ -197,3 +197,9 @@ def test_questions_skip_implausible_ones(planner):
 def test_questions_still_asked_when_plausible(planner):
     hh = _hh({"state": "Tamil Nadu"}, {"name": "Kavya", "age": 19, "gender": "female"})
     assert any("studying" in q for q in planner.plan(hh).questions)
+
+
+def test_missing_state_is_asked_first(planner):
+    hh = _hh({"annual_family_income": 60000}, {"name": "Kamala", "age": 81, "gender": "female"})
+    plan = planner.plan(hh)
+    assert plan.questions[0].startswith("Which state") and plan.question_fields[0] == "state"

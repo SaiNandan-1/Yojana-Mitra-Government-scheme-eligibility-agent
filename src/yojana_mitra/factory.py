@@ -7,7 +7,7 @@ from typing import Any
 from .agent import AgentError, SchemeAgent
 from .config import Settings, get_settings
 from .corpus import load_corpus
-from .embeddings import OllamaEmbedder
+from .embeddings import HashingEmbedder, OllamaEmbedder
 from .llm import OllamaLLM
 from .rules import load_rulebook
 from .services import SchemeServices
@@ -17,13 +17,17 @@ from .store import SchemeStore, persistent_client
 def ollama_client(settings: Settings) -> Any:
     import ollama
 
-    return ollama.Client(host=settings.ollama_host, timeout=settings.llm_timeout_s)
+    headers = {"Authorization": f"Bearer {settings.ollama_api_key}"} if settings.ollama_api_key else None
+    return ollama.Client(host=settings.ollama_host, timeout=settings.llm_timeout_s, headers=headers)
 
 
 def build_store(settings: Settings | None = None, client: Any = None) -> SchemeStore:
     s = settings or get_settings()
-    embedder = OllamaEmbedder(client or ollama_client(s), s.embed_model, s.embed_query_prefix, s.embed_doc_prefix,
-                              on_cpu=s.embed_on_cpu)
+    if s.embed_backend == "hashing":
+        embedder: Any = HashingEmbedder()
+    else:
+        embedder = OllamaEmbedder(client or ollama_client(s), s.embed_model, s.embed_query_prefix, s.embed_doc_prefix,
+                                  on_cpu=s.embed_on_cpu)
     return SchemeStore(persistent_client(s.chroma_dir), embedder)
 
 
@@ -32,9 +36,12 @@ def build_agent(settings: Settings | None = None) -> SchemeAgent:
     client = ollama_client(s)
     store = build_store(s, client)
     if store.count() == 0:
-        raise AgentError("The scheme index is empty. Run: yojana-mitra ingest")
+        if not s.auto_ingest:
+            raise AgentError("The scheme index is empty. Run: yojana-mitra ingest")
+        store.ingest(load_corpus())  # cloud deployments start with an empty disk
     services = SchemeServices(store, load_rulebook(), load_corpus(), s.top_k, s.max_distance)
-    llm = OllamaLLM(client, s.chat_model, num_ctx=s.num_ctx, temperature=s.temperature)
+    llm = OllamaLLM(client, s.chat_model, num_ctx=s.num_ctx, temperature=s.temperature,
+                    structured=s.structured_output)
     return SchemeAgent(llm, services, s.max_turns_per_session, fast_replies=s.fast_replies)
 
 

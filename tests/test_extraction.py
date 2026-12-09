@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from conftest import form
-from yojana_mitra.extraction import apply, build_schema, check_income, gate, money_candidates
+from yojana_mitra.extraction import apply, build_schema, check_income, gate, household_flags, money_candidates
 from yojana_mitra.profile import Household
 
 ARJUN = "I'm Arjun, 19, in first year of B.E. I studied Class 6 to 12 in a government school and was in the top 80 percentile in Class 12. We're SC, family income ₹2.2 lakh. I have a bank account."
@@ -145,3 +145,98 @@ def test_malformed_forms_save_nothing(raw):
     hh.upsert_member("Ravi", "husband", {"age": 38})
     ex = gate(raw, "remove Ravi, he is 30", hh, set())
     assert not ex.has_facts and ex.question == ""
+
+
+@pytest.mark.parametrize("text,state", [
+    ("I'm Kamala, 81, a widow in a village near Salem.", "Tamil Nadu"),
+    ("We live in Chennai", "Tamil Nadu"),
+    ("we are from TN", "Tamil Nadu"),
+    ("We live in a village in Kerala", "Kerala"),
+    ("Moved from Kerala to Karnataka", None),  # two states: don't guess
+    ("I'm 45", None),
+])
+def test_state_from_the_message_when_the_model_skips_it(text, state):
+    ex = gate(form(), text, Household(), set())
+    assert ex.shared.get("state") == state
+
+
+def test_implied_state_does_not_overwrite_a_known_one():
+    hh = Household()
+    hh.update_shared({"state": "Kerala"})
+    assert "state" not in gate(form(), "my son studies in Chennai", hh, set()).shared
+
+
+SCREENSHOT_3 = ("I'm Arjun, 19, in first year of B.E. I studied Class 6 to 12 in a government school and was in the top 80 "
+                "percentile in Class 12. We're SC, family income ₹2.2 lakh. I have a bank account.")
+
+
+def test_misplaced_fields_are_moved_not_dropped():
+    raw = form(household={"category": "sc", "has_bank_account": True},
+               members=[{"name": "Arjun", "relation": "self", "age": 19, "annual_family_income": 220000,
+                         "education_level": "undergraduate"}])
+    ex = gate(raw, SCREENSHOT_3, Household(), set())
+    assert ex.shared == {"category": "sc", "annual_family_income": 220000}
+    assert ex.members[0]["has_bank_account"] is True and not ex.dropped
+
+
+def test_income_the_model_skipped_is_read_from_the_text():
+    raw = form(household={"category": "sc"}, members=[{"name": "Arjun", "relation": "self", "age": 19}])
+    assert gate(raw, SCREENSHOT_3, Household(), set()).shared["annual_family_income"] == 220000
+    # an amount that isn't income-like stays unsaved
+    assert "annual_family_income" not in gate(form(), "Mudra gives loans up to 10,00,000", Household(), set()).shared
+
+
+def test_personal_field_goes_to_the_only_known_member():
+    hh = Household()
+    hh.upsert_member("Kamala", "self", {"age": 81})
+    ex = gate(form(household={"has_bank_account": True}), "yes, I have a bank account", hh, set())
+    assert ex.members == [{"name": "Kamala", "relation": None, "has_bank_account": True}]
+
+
+@pytest.mark.parametrize("text,value", [
+    (SCREENSHOT_3, True),
+    ("I'm Meena, 41. I don't have a bank account.", False),
+    ("I'm Meena, 41. I have no bank account.", False),
+    ("I'm Meena, 41. My husband has a bank account.", None),  # not the user's own: leave it to the model
+])
+def test_first_person_bank_account(text, value):
+    ex = gate(form(members=[{"name": "self", "relation": "self", "age": 41 if "41" in text else 19}]), text, Household(), set())
+    assert ex.members[0].get("has_bank_account") is value
+
+
+KAMALA_TEXT = ("I'm Kamala, 81, a widow living alone in a village near Salem. My income is about ₹60,000 a year. "
+               "I have a BPL card, a pucca house, gas connection and a bank account.")
+
+
+def test_skipped_yes_no_facts_are_read_from_the_text():
+    # what qwen3:4b actually returned for Kamala: no ration card, house or gas
+    raw = form(household={"state": "Tamil Nadu", "residence": "rural", "annual_family_income": 60000},
+               members=[{"name": "Kamala", "relation": "self", "age": 81, "gender": "female", "has_bank_account": True}])
+    ex = gate(raw, KAMALA_TEXT, Household(), set())
+    assert ex.shared["is_bpl"] is True and ex.shared["owns_pucca_house"] is True and ex.shared["has_lpg_connection"] is True
+
+
+def test_the_models_reading_wins_over_the_rules():
+    ex = gate(form(household={"owns_pucca_house": False}), "We live in our own pucca house", Household(), set())
+    assert ex.shared["owns_pucca_house"] is False
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Nobody in the family pays income tax.", {"is_income_tax_payer": False}),
+    ("My husband pays income tax.", {"is_income_tax_payer": True}),
+    ("We don't have a BPL card.", {"is_bpl": False}),
+    ("We have an Antyodaya card", {"is_bpl": True}),
+    ("We have no LPG connection and cook on firewood.", {"has_lpg_connection": False}),
+    ("We have gas but no farmland.", {"has_lpg_connection": True, "owns_agricultural_land": False}),
+    ("We farm our own land, 2 acres.", {"owns_agricultural_land": True}),
+    ("We own a house and a car.", {"owns_pucca_house": True, "owns_four_wheeler": True}),
+    ("We don't own a car.", {"owns_four_wheeler": False}),
+    ("We live in a rented house.", {"owns_pucca_house": False}),
+    ("I'm Arjun, 19, studying B.E.", {}),
+])
+def test_household_flags(text, expected):
+    assert household_flags(text) == expected
+
+
+def test_off_topic_messages_set_no_flags():
+    assert gate(form(off_topic=True), "Is gas cheaper this month?", Household(), set()).shared == {}
