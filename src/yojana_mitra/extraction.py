@@ -293,6 +293,7 @@ def gate(raw: dict[str, Any], text: str, household: Household, pending_fields: s
         ex.shared["state"] = found  # the model often skips a state that is only implied by a town
 
     known = {member_key(m.name): m for m in household.members.values()} | dict(household.members)
+    n_people = len({str(m.get("name", "")).lower() for m in members if isinstance(m, dict)} | set(household.members))
     for m in members:
         if not isinstance(m, dict) or not isinstance(m.get("name"), str) or not m["name"].strip():
             continue
@@ -318,7 +319,7 @@ def gate(raw: dict[str, Any], text: str, household: Household, pending_fields: s
             if not _clean(v) or k not in MEMBER_FIELDS:
                 continue
             if k == "age":
-                ok = isinstance(v, int) and (re.search(rf"(?<!\d){v}(?!\d)", t) is not None or k in pending_fields)
+                ok = isinstance(v, int) and (age_near_person(v, t, name, relation, n_people) or k in pending_fields)
             elif k == "gender":
                 ok = True  # inferred from name/relation; shown in the sidebar for correction
             else:
@@ -418,6 +419,29 @@ _I_HAVE_ACCOUNT = re.compile(r"(?<![a-z])i (?:have|got|own|already have) (?:a |a
                              r"(?:savings |jan dhan |post office |bank )*account", re.IGNORECASE)
 _I_HAVE_NO_ACCOUNT = re.compile(r"(?<![a-z])i (?:do not|don't|dont|don’t) have (?:a |an |any )?(?:savings |jan dhan |bank )*"
                                 r"account|(?<![a-z])i have no (?:savings |bank )*account", re.IGNORECASE)
+
+
+_SELF_CUES = ("i'm", "i am", "im", "i", "me", "my age", "myself")
+
+
+def age_near_person(age: int, text: str, name: str, relation: str | None, n_people: int) -> bool:
+    """An age counts only if the number is written close to that person's name or relation
+    ("Murugan (58)", "my mother-in-law is 74", "I'm 34"), so one person's age can't land on another.
+    With a single person in the conversation, anywhere in the message is fine."""
+    t = text.lower()
+    nums = [m.start() for m in re.finditer(rf"(?<!\d){age}(?!\d)", t)]
+    if not nums:
+        return False
+    if n_people <= 1:
+        return True
+    cues = {name.lower().replace("_", " "), name.lower().replace("_", "-")}
+    if relation:
+        cues |= {relation.lower(), relation.lower().replace("-", " ")}
+    if name.lower() in _SELF_WORDS or (relation or "").lower() == "self":
+        cues |= set(_SELF_CUES)
+    spots = [m.start() for c in cues if c for m in re.finditer(r"(?<![a-z])" + re.escape(c) + r"(?![a-z])", t)]
+    # the number comes shortly after the person ("Kavya, 19", "is 74") or just before ("58-year-old Murugan")
+    return any(0 <= n - p <= 35 or 0 <= p - n <= 15 for n in nums for p in spots)
 
 
 def _first_person_bank_account(ex: Extraction, text: str) -> None:

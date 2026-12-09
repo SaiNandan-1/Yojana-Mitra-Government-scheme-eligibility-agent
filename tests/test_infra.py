@@ -284,3 +284,77 @@ def test_auto_ingest_builds_the_index(monkeypatch, tmp_path):
         assert agent.services.store.count() > 100
     finally:
         get_settings.cache_clear()
+
+
+# ---------------------------------------------------------------- Gemini (hosted demo)
+class _GeminiModels:
+    def __init__(self, replies=(), stream=(), fail=None):
+        self.replies, self.stream_pieces, self.fail, self.calls = list(replies), list(stream), fail, []
+
+    def generate_content(self, *, model, contents, config):
+        self.calls.append(config)
+        if self.fail:
+            exc, self.fail = self.fail, None
+            raise exc
+        return SimpleNamespace(text=self.replies.pop(0))
+
+    def generate_content_stream(self, *, model, contents, config):
+        self.calls.append(config)
+        return iter(SimpleNamespace(text=p) for p in self.stream_pieces)
+
+
+def _gemini(models):
+    from yojana_mitra.llm import GeminiLLM
+
+    return GeminiLLM(SimpleNamespace(models=models), "gemini-3.5-flash-lite")
+
+
+def test_gemini_extract_uses_json_schema():
+    models = _GeminiModels(['{"household": {"state": "Tamil Nadu"}, "members": []}'])
+    schema = {"type": "object", "properties": {"household": {"type": "object"}}}
+    assert _gemini(models).extract("rules", "We live in Chennai", schema) == {"household": {"state": "Tamil Nadu"}, "members": []}
+    cfg = models.calls[0]
+    assert cfg.response_json_schema == schema and cfg.response_mime_type == "application/json"
+    assert cfg.temperature == 0 and cfg.system_instruction == "rules"
+
+
+def test_gemini_falls_back_when_the_schema_is_rejected():
+    bad = type("APIError", (Exception,), {"code": 400})("schema not supported")
+    models = _GeminiModels(['```json\n{"household": {}, "members": []}\n```'], fail=bad)
+    llm = _gemini(models)
+    assert llm.extract("rules", "hi", {"type": "object"}) == {"household": {}, "members": []}
+    assert models.calls[-1].response_json_schema is None and not llm._schema_ok
+
+
+def test_gemini_stream():
+    models = _GeminiModels(stream=["Vanakkam", "! Kamala", " gets ₹6,000."])
+    assert "".join(_gemini(models).stream("rules", "hi")) == "Vanakkam! Kamala gets ₹6,000."
+
+
+@pytest.mark.parametrize("code,msg", [(403, "API key"), (429, "free Gemini limit"), (404, "isn't available"),
+                                      (500, r"error 500")])
+def test_gemini_error_hints(code, msg):
+    exc = type("APIError", (Exception,), {"code": code})("boom")
+    with pytest.raises(LLMError, match=msg):
+        _gemini(_GeminiModels(fail=exc)).extract("s", "u", {})
+
+
+def test_gemini_needs_a_key(monkeypatch, tmp_path):
+    from yojana_mitra.agent import AgentError
+    from yojana_mitra.config import get_settings
+    from yojana_mitra.factory import build_agent
+
+    for k, v in {"LLM_PROVIDER": "gemini", "EMBED_BACKEND": "hashing", "AUTO_INGEST": "1",
+                 "CHROMA_DIR": str(tmp_path / "db"), "GEMINI_API_KEY": ""}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(AgentError, match="GEMINI_API_KEY"):
+            build_agent()
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setenv("CHAT_MODEL", "gemini-3.5-flash-lite")
+        get_settings.cache_clear()
+        agent = build_agent()
+        assert type(agent.llm).__name__ == "GeminiLLM" and "test-key" not in repr(get_settings())
+    finally:
+        get_settings.cache_clear()

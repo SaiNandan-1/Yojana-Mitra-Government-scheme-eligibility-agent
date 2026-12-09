@@ -84,7 +84,8 @@ class ThinkFilter:
 
 class OllamaLLM:
     def __init__(self, client: Any, model: str, num_ctx: int = 4096, temperature: float = 0.3,
-                 max_reply_tokens: int = 450, max_extract_tokens: int = 1024, structured: bool = True):
+                 max_reply_tokens: int = 450, max_extract_tokens: int = 1024, structured: bool = True,
+                 keep_alive: str | None = KEEP_ALIVE):
         self.client = client
         self.model = model
         self.num_ctx = num_ctx
@@ -92,6 +93,7 @@ class OllamaLLM:
         self.max_reply_tokens = max_reply_tokens
         self.max_extract_tokens = max_extract_tokens
         self.structured = structured  # False for Ollama Cloud, which has no JSON-schema mode
+        self._extra = {"keep_alive": keep_alive} if keep_alive else {}  # only meaningful for a local Ollama
 
     @property
     def _is_qwen3(self) -> bool:
@@ -117,7 +119,7 @@ class OllamaLLM:
             fmt = {}
         try:
             resp = self.client.chat(
-                model=self.model, messages=self._messages(system, user), keep_alive=KEEP_ALIVE, stream=False,
+                model=self.model, messages=self._messages(system, user), stream=False, **self._extra,
                 options={"temperature": 0, "num_ctx": self.num_ctx, "num_predict": self.max_extract_tokens},
                 **fmt, **self._think_off(),
             )
@@ -136,7 +138,7 @@ class OllamaLLM:
     def stream(self, system: str, user: str) -> Iterator[str]:
         try:
             chunks = self.client.chat(
-                model=self.model, messages=self._messages(system, user), keep_alive=KEEP_ALIVE, stream=True,
+                model=self.model, messages=self._messages(system, user), stream=True, **self._extra,
                 **self._think_off(),
                 options={"temperature": self.temperature, "num_ctx": self.num_ctx, "num_predict": self.max_reply_tokens},
             )
@@ -182,5 +184,84 @@ def _hint(exc: Exception, model: str) -> str:
     if isinstance(exc, (ConnectionError, OSError)) or "connect" in text:
         return ("Cannot reach Ollama. If it runs on this computer, start the Ollama app (or run: ollama serve). "
                 "If you use Ollama Cloud, check your internet connection and OLLAMA_HOST.")
-    log.error("ollama call failed: %s", type(exc).__name__)
-    return "The local language model failed. Please try again."
+    # The server's error text describes the request (model, options), not the user's message, so it is safe
+    # to log; it is cut short in case a server ever echoes input back.
+    log.error("ollama call failed: %s status=%s detail=%.300s", type(exc).__name__, status, str(exc))
+    code = f" (error {status})" if status else ""
+    return f"The language model failed{code}. Please try again; if it keeps failing, check the app logs."
+
+
+class GeminiLLM:
+    """The same two jobs on Google's Gemini API, for the hosted demo (free hosting can't run Ollama).
+
+    Gemini accepts a JSON schema, so extraction gets the same strict form as local Ollama. If a model
+    rejects the schema, it falls back to plain JSON mode and the same lenient parsing.
+    """
+
+    def __init__(self, client: Any, model: str, temperature: float = 0.3, max_reply_tokens: int = 450,
+                 max_extract_tokens: int = 1024):
+        self.client = client
+        self.model = model
+        self.temperature = temperature
+        self.max_reply_tokens = max_reply_tokens
+        self.max_extract_tokens = max_extract_tokens
+        self._schema_ok = True
+
+    def _config(self, system: str, **kw: Any) -> Any:
+        from google.genai import types  # imported lazily: only the hosted demo needs it
+
+        return types.GenerateContentConfig(system_instruction=system, **kw)
+
+    def extract(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        base = {"temperature": 0, "max_output_tokens": self.max_extract_tokens, "response_mime_type": "application/json"}
+        try:
+            try:
+                cfg = self._config(system, response_json_schema=schema, **base) if self._schema_ok else \
+                    self._config(system, **base)
+                resp = self.client.models.generate_content(model=self.model, contents=user, config=cfg)
+            except Exception as exc:  # noqa: BLE001 - a schema the model can't take: retry once without it
+                if not self._schema_ok or getattr(exc, "code", None) != 400:
+                    raise
+                log.warning("Gemini rejected the JSON schema; using plain JSON mode")
+                self._schema_ok = False
+                resp = self.client.models.generate_content(model=self.model, contents=user,
+                                                           config=self._config(system, **base))
+        except Exception as exc:  # noqa: BLE001 - mapped below
+            raise LLMError(_gemini_hint(exc, self.model)) from exc
+        text = strip_reasoning(getattr(resp, "text", None) or "")
+        try:
+            data = first_json_object(text)
+        except ValueError:
+            log.warning("extraction returned invalid JSON (%d chars)", len(text))
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def stream(self, system: str, user: str) -> Iterator[str]:
+        cfg = self._config(system, temperature=self.temperature, max_output_tokens=self.max_reply_tokens)
+        try:
+            filt = ThinkFilter()
+            for chunk in self.client.models.generate_content_stream(model=self.model, contents=user, config=cfg):
+                piece = filt.feed(getattr(chunk, "text", None) or "")
+                if piece:
+                    yield piece
+            if tail := filt.flush():
+                yield tail
+        except LLMError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - mapped below
+            raise LLMError(_gemini_hint(exc, self.model)) from exc
+
+
+def _gemini_hint(exc: Exception, model: str) -> str:
+    code = getattr(exc, "code", None)
+    text = str(exc).lower()
+    if code in (401, 403) or "api key not valid" in text or "permission" in text:
+        return "Gemini rejected the API key. Check GEMINI_API_KEY in the app's Secrets."
+    if code == 429 or "resource_exhausted" in text or "quota" in text:
+        return "The free Gemini limit was reached for now. Please wait a minute and try again."
+    if code == 404 or "not found" in text:
+        return f"Gemini model '{model}' isn't available to this key. Set CHAT_MODEL to another Gemini model."
+    if "timeout" in type(exc).__name__.lower() or "timed out" in text:
+        return "Gemini took too long to answer. Please try again."
+    log.error("gemini call failed: %s code=%s detail=%.300s", type(exc).__name__, code, str(exc))
+    return f"The language model failed{f' (error {code})' if code else ''}. Please try again."

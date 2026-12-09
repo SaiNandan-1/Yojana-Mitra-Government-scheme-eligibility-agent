@@ -75,6 +75,7 @@ def validate_ollama_host(url: str, allow_remote: bool) -> str:
 class Settings:
     ollama_host: str
     ollama_api_key: str = field(repr=False)  # only for Ollama Cloud; never logged or shown
+    gemini_api_key: str = field(repr=False)  # only for the hosted demo on Gemini; never logged or shown
     chat_model: str
     embed_model: str
     embed_query_prefix: str
@@ -89,6 +90,7 @@ class Settings:
     fast_replies: bool
     max_user_chars: int
     max_turns_per_session: int
+    llm_provider: str = "ollama"  # "ollama" (local or Ollama Cloud) or "gemini" (hosted demo)
     embed_backend: str = "ollama"  # "ollama", or "hashing" (offline, for hosts without an embedding model)
     structured_output: bool = True  # Ollama's JSON-schema mode; Ollama Cloud models don't support it
     auto_ingest: bool = False  # build the index on first start (for cloud deployments)
@@ -100,6 +102,7 @@ def get_settings() -> Settings:
     return Settings(
         ollama_host=validate_ollama_host(os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434"), allow_remote),
         ollama_api_key=os.getenv("OLLAMA_API_KEY", "").strip(),
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         chat_model=os.getenv("CHAT_MODEL", "qwen3:4b"),
         embed_model=os.getenv("EMBED_MODEL", "bge-m3"),
         embed_query_prefix=os.getenv("EMBED_QUERY_PREFIX", ""),
@@ -114,6 +117,7 @@ def get_settings() -> Settings:
         fast_replies=_bool("FAST_REPLIES", False),
         max_user_chars=_int("MAX_USER_CHARS", 1000, 50, 5000),
         max_turns_per_session=_int("MAX_TURNS_PER_SESSION", 60, 5, 1000),
+        llm_provider=_choice("LLM_PROVIDER", "ollama", ("ollama", "gemini")),
         embed_backend=_choice("EMBED_BACKEND", "ollama", ("ollama", "hashing")),
         structured_output=_bool("STRUCTURED_OUTPUT", True),
         auto_ingest=_bool("AUTO_INGEST", False),

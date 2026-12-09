@@ -240,3 +240,32 @@ def test_household_flags(text, expected):
 
 def test_off_topic_messages_set_no_flags():
     assert gate(form(off_topic=True), "Is gas cheaper this month?", Household(), set()).shared == {}
+
+
+FAMILY = ("We live in a village near Madurai. My husband Murugan (58) farms our own land, I'm Selvi (52), our daughter "
+          "Kavya (19) is in B.Sc. after studying in a government school, and my mother-in-law is 74. Family income is "
+          "about 1.1 lakh a year.")
+
+
+def test_one_persons_age_cannot_land_on_another():
+    raw = form(members=[{"name": "Murugan", "relation": "husband", "age": 58},
+                        {"name": "mother-in-law", "relation": "mother-in-law", "age": 58},  # the bug seen live
+                        {"name": "Selvi", "relation": "self", "age": 52},
+                        {"name": "Kavya", "relation": "daughter", "age": 19}])
+    ex = gate(raw, FAMILY, Household(), set())
+    ages = {m["name"]: m.get("age") for m in ex.members}
+    assert ages == {"Murugan": 58, "mother-in-law": None, "Selvi": 52, "Kavya": 19}
+    good = gate(form(members=[{"name": "mother-in-law", "relation": "mother-in-law", "age": 74}]), FAMILY, Household(), set())
+    assert good.members[0]["age"] == 74
+
+
+@pytest.mark.parametrize("text,name,relation,age,ok", [
+    ("I'm 34", "self", "self", 34, True),
+    ("I am Lakshmi and I am 34 years old. My son is 7.", "Lakshmi", "self", 34, True),
+    ("I am Lakshmi and I am 34 years old. My son is 7.", "son", "son", 34, False),
+    ("our 72-year-old father lives with us, I'm 40", "father", "father", 72, True),
+    ("Sorry, Kamala is actually 75", "Kamala", None, 75, True),
+])
+def test_age_near_person(text, name, relation, age, ok):
+    from yojana_mitra.extraction import age_near_person
+    assert age_near_person(age, text, name, relation, n_people=3) is ok

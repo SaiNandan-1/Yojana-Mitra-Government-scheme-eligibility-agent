@@ -4,3 +4,4 @@ chromadb==1.5.9
 pydantic==2.13.5
 streamlit==1.67.0
 python-dotenv==1.2.3
+google-genai==3.6.1   # only used by the hosted demo (LLM_PROVIDER=gemini)

@@ -8,7 +8,7 @@ from .agent import AgentError, SchemeAgent
 from .config import Settings, get_settings
 from .corpus import load_corpus
 from .embeddings import HashingEmbedder, OllamaEmbedder
-from .llm import OllamaLLM
+from .llm import KEEP_ALIVE, GeminiLLM, OllamaLLM
 from .rules import load_rulebook
 from .services import SchemeServices
 from .store import SchemeStore, persistent_client
@@ -40,8 +40,11 @@ def build_agent(settings: Settings | None = None) -> SchemeAgent:
             raise AgentError("The scheme index is empty. Run: yojana-mitra ingest")
         store.ingest(load_corpus())  # cloud deployments start with an empty disk
     services = SchemeServices(store, load_rulebook(), load_corpus(), s.top_k, s.max_distance)
-    llm = OllamaLLM(client, s.chat_model, num_ctx=s.num_ctx, temperature=s.temperature,
-                    structured=s.structured_output)
+    if s.llm_provider == "gemini":
+        llm: Any = gemini_llm(s)
+    else:
+        llm = OllamaLLM(client, s.chat_model, num_ctx=s.num_ctx, temperature=s.temperature,
+                        structured=s.structured_output, keep_alive=None if s.ollama_api_key else KEEP_ALIVE)
     return SchemeAgent(llm, services, s.max_turns_per_session, fast_replies=s.fast_replies)
 
 
@@ -65,3 +68,14 @@ def doctor(settings: Settings | None = None) -> list[tuple[str, bool, str]]:
     except Exception as exc:  # noqa: BLE001
         out.append(("Scheme index", False, str(exc)))
     return out
+
+
+def gemini_llm(settings: Settings) -> GeminiLLM:
+    if not settings.gemini_api_key:
+        raise AgentError("LLM_PROVIDER is gemini but GEMINI_API_KEY is not set (add it to the app's Secrets).")
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=settings.gemini_api_key,
+                          http_options=types.HttpOptions(timeout=settings.llm_timeout_s * 1000))
+    return GeminiLLM(client, settings.chat_model, temperature=settings.temperature)
